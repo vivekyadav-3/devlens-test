@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Repository {
+  id        Int      @id @default(autoincrement())
+  githubId  BigInt   @unique
+  fullName  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  pullRequests PullRequest[]
+}
+
+model PullRequest {
+  id           Int      @id @default(autoincrement())
+  githubId     BigInt   @unique
+  number       Int
+  repositoryId Int
+  repository   Repository @relation(fields: [repositoryId], references: [id])
+  headSha      String
+  status       String   @default("pending") // pending, reviewed, error
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  reviews      Review[]
+}
+
+model Review {
+  id            Int         @id @default(autoincrement())
+  pullRequestId Int
+  pullRequest   PullRequest @relation(fields: [pullRequestId], references: [id])
+  commitId      String
+  summary       String
+  score         Int?
+  createdAt     DateTime    @default(now())
+}
